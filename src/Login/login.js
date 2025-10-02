@@ -1,12 +1,11 @@
-// screens/LoginScreen.js
 import React, { useState, useContext } from 'react';
-import { View, Text, TextInput, Button, StyleSheet, Alert, ActivityIndicator,TouchableOpacity } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { AuthContext } from '../../context/AuthContext';
 
 const LoginScreen = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
-  const [loading, setLoading] = useState(false); // <-- CORREÇÃO: Estado de loading declarado
+  const [loading, setLoading] = useState(false);
 
   const { login } = useContext(AuthContext);
 
@@ -15,19 +14,13 @@ const LoginScreen = ({ navigation }) => {
       Alert.alert('Erro', 'Por favor, preencha o email e a senha.');
       return;
     }
-    setLoading(true); // Agora 'setLoading' existe e funciona
-    
+    setLoading(true);
     const result = await login(email, senha);
 
-    if (result === true) {
-      // Sucesso! O AppNavigator cuida do redirecionamento.
-      // Não precisamos fazer nada aqui.
-    } else {
-      // Se o login falhou, 'result' conterá a mensagem de erro.
+    if (result !== true) {
       Alert.alert('Erro de Login', result);
     }
-    
-    setLoading(false); // 'setLoading' também funciona aqui
+    setLoading(false);
   };
 
   return (
@@ -40,6 +33,7 @@ const LoginScreen = ({ navigation }) => {
         onChangeText={setEmail}
         keyboardType="email-address"
         autoCapitalize="none"
+        placeholderTextColor="#999"
       />
       <TextInput
         style={styles.input}
@@ -47,20 +41,24 @@ const LoginScreen = ({ navigation }) => {
         value={senha}
         onChangeText={setSenha}
         secureTextEntry
+        placeholderTextColor="#999"
       />
-    <TouchableOpacity 
-  style={styles.loginLinkContainer} 
-  onPress={() => navigation.navigate('Cadastro')}
->
-  <Text style={styles.loginLinkText}>
-    Não tem uma conta? <Text style={styles.loginLinkTextBold}>Cadastre-se</Text>
-  </Text>
-</TouchableOpacity>
+
+      <TouchableOpacity 
+        style={styles.loginLinkContainer} 
+        onPress={() => navigation.navigate('Cadastro')}
+      >
+        <Text style={styles.loginLinkText}>
+          Não tem uma conta? <Text style={styles.loginLinkTextBold}>Cadastre-se</Text>
+        </Text>
+      </TouchableOpacity>
 
       {loading ? (
-        <ActivityIndicator size="large" color="#0000ff" style={{ marginTop: 20 }} />
+        <ActivityIndicator size="large" color="#4bb17b" style={{ marginTop: 20 }} />
       ) : (
-        <Button title="Entrar" onPress={handleLogin} />
+        <TouchableOpacity style={styles.button} onPress={handleLogin}>
+          <Text style={styles.buttonText}>Entrar</Text>
+        </TouchableOpacity>
       )}
     </View>
   );
@@ -69,38 +67,56 @@ const LoginScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
     padding: 20,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: "#f6f8fa", // fundo suave
   },
   title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    marginBottom: 24,
+    fontSize: 32,
+    fontWeight: "700",
+    textAlign: "center",
+    marginBottom: 30,
+    color: "#2a7a53", // verde escuro
   },
   input: {
     height: 50,
-    borderColor: '#ccc',
+    borderColor: "#d1d5db",
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: 12,
     marginBottom: 16,
-    paddingHorizontal: 10,
-    backgroundColor: '#fff',
+    paddingHorizontal: 15,
+    backgroundColor: "#fff",
+    color: "#333",
+    fontSize: 16,
   },
-
-   loginLinkContainer: {
+  button: {
+    backgroundColor: "#4bb17b",
+    paddingVertical: 15,
+    borderRadius: 12,
+    alignItems: "center",
     marginTop: 20,
-    alignItems: 'center',
+    shadowColor: "#4bb17b",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+  },
+  buttonText: {
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "700",
+  },
+  loginLinkContainer: {
+    marginTop: 20,
+    alignItems: "center",
   },
   loginLinkText: {
-      fontSize: 14,
-      color: '#5A6A7D',
+    fontSize: 14,
+    color: "#4b4b4b",
   },
   loginLinkTextBold: {
-      fontWeight: 'bold',
-      color: '#2A72E6',
-  }
+    fontWeight: "700",
+    color: "#4bb17b",
+  },
 });
 
 export default LoginScreen;

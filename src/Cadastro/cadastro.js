@@ -16,7 +16,7 @@ import { Image } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 
 export default function cadastro({ navigation }) {
-  // --- Estados do formulário ---
+
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -29,7 +29,7 @@ export default function cadastro({ navigation }) {
   const [uf, setUf] = useState('');
   const [foto, setFoto] = useState(null);
 
-  // --- Estados de controle da UI ---
+ 
   const [isLoadingCep, setIsLoadingCep] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false); // NOVO ESTADO
 
@@ -98,8 +98,7 @@ export default function cadastro({ navigation }) {
   };
 
   const handleCadastro = async () => {
-    // IMPORTANTE: Use o IP da sua máquina, não 127.0.0.1, para testar no celular.
-    // Ex: 'http://192.168.1.5:8000/api/cadastro'
+   
     const apiUrl = 'http://127.0.0.1:8000/api/cadastro'; 
 
     if (!nome || !email || !senha ) {
@@ -110,7 +109,7 @@ export default function cadastro({ navigation }) {
     setIsSubmitting(true);
     const formData = new FormData();
 
-    // Adiciona os campos de texto (sem alterações aqui)
+    
     formData.append('nome', nome);
     formData.append('email', email);
     formData.append('senha', senha);
@@ -122,17 +121,17 @@ export default function cadastro({ navigation }) {
     formData.append('cidade', cidade);
     formData.append('uf', uf);
 
-    // ===== CORREÇÃO PRINCIPAL AQUI =====
+   
     if (foto) {
       try {
-        // Converte a imagem para um Blob, que funciona bem na web e nativo
+       
         const response = await fetch(foto.uri);
         const blob = await response.blob();
         
-        // Extrai o nome do arquivo da URI
+       
         const filename = foto.uri.split('/').pop();
 
-        // Anexa o blob ao FormData
+        
         formData.append('foto', blob, filename);
 
       } catch (e) {
@@ -146,8 +145,7 @@ export default function cadastro({ navigation }) {
     try {
       const response = await axios.post(apiUrl, formData, {
         headers: {
-          // Para FormData, o axios geralmente define o header correto automaticamente.
-          // Mas podemos deixar 'multipart/form-data' para garantir.
+          
           'Content-Type': 'multipart/form-data',
         },
       });
@@ -255,130 +253,132 @@ export default function cadastro({ navigation }) {
 </SafeAreaView>
   );
 }
-
 const styles = StyleSheet.create({
-
   container: {
     flex: 1,
-    backgroundColor: '#F0F4F8',
+    backgroundColor: "#f6f8fa",
   },
   scrollView: {
     flexGrow: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
     padding: 20,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#ffffff",
     borderRadius: 20,
     padding: 25,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.1,
-    shadowRadius: 10,
+    shadowRadius: 6,
     elevation: 5,
   },
   title: {
     fontSize: 28,
-    fontWeight: 'bold',
-    color: '#1A2E44',
-    textAlign: 'center',
-    marginBottom: 10,
+    fontWeight: "700",
+    color: "#2a7a53",
+    textAlign: "center",
+    marginBottom: 6,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#5A6A7D',
-    textAlign: 'center',
-    marginBottom: 25,
+    fontSize: 15,
+    color: "#4b4b4b",
+    textAlign: "center",
+    marginBottom: 20,
   },
   label: {
     fontSize: 14,
-    color: '#1A2E44',
-    marginBottom: 8,
+    color: "#2a7a53",
+    marginBottom: 6,
     marginTop: 12,
-    fontWeight: '500',
+    fontWeight: "600",
   },
   input: {
-    backgroundColor: '#F7F8FA',
-    borderRadius: 10,
+    backgroundColor: "#fff",
+    borderRadius: 12,
     paddingHorizontal: 15,
     height: 48,
-    fontSize: 16,
+    fontSize: 15,
     borderWidth: 1,
-    borderColor: '#E0E7EE',
-    color: '#1A2E44',
+    borderColor: "#d1d5db",
+    color: "#333",
   },
   cepContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F7F8FA',
-    borderRadius: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#fff",
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E0E7EE',
+    borderColor: "#d1d5db",
   },
   cepInput: {
     flex: 1,
     height: 48,
     paddingHorizontal: 15,
-    fontSize: 16,
-    color: '#1A2E44',
+    fontSize: 15,
+    color: "#333",
   },
   button: {
-    backgroundColor: '#2A72E6',
+    backgroundColor: "#4bb17b",
     paddingVertical: 15,
-    borderRadius: 10,
-    alignItems: 'center',
+    borderRadius: 12,
+    alignItems: "center",
     marginTop: 25,
+    shadowColor: "#4bb17b",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
   },
   buttonDisabled: {
-    backgroundColor: '#A9C4F5',
+    backgroundColor: "#9acbb8",
   },
   buttonText: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: 'bold',
+    color: "#fff",
+    fontSize: 17,
+    fontWeight: "700",
   },
   divider: {
     height: 1,
-    backgroundColor: '#E0E7EE',
+    backgroundColor: "#e0e0e0",
     marginVertical: 20,
   },
   loginLinkContainer: {
-    marginTop: 20,
-    alignItems: 'center',
+    marginTop: 18,
+    alignItems: "center",
   },
   loginLinkText: {
-      fontSize: 14,
-      color: '#5A6A7D',
+    fontSize: 14,
+    color: "#4b4b4b",
   },
   loginLinkTextBold: {
-      fontWeight: 'bold',
-      color: '#2A72E6',
+    fontWeight: "700",
+    color: "#4bb17b",
   },
   imagePickerContainer: {
-    alignItems: 'center',
-    marginBottom: 20,
+    alignItems: "center",
+    marginBottom: 18,
   },
   profileImage: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    borderWidth: 3,
-    borderColor: '#2A72E6',
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    borderWidth: 2,
+    borderColor: "#4bb17b",
   },
   imagePlaceholder: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: '#E0E7EE',
-    justifyContent: 'center',
-    alignItems: 'center',
+    width: 110,
+    height: 110,
+    backgroundColor: "#f0f3f5",
+    justifyContent: "center",
+    alignItems: "center",
     borderWidth: 2,
-    borderColor: '#A9C4F5',
-    borderStyle: 'dashed',
+    borderColor: "#d1d5db",
+    borderStyle: "dashed",
+    
   },
   imagePlaceholderText: {
-    color: '#5A6A7D',
-    textAlign: 'center',
+    color: "#999",
+    textAlign: "center",
+    fontSize: 13,
   },
 });
-

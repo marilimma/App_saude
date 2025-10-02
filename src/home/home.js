@@ -1,4 +1,4 @@
-// src/home/home.js
+
 
 import React, { useState, useRef, useEffect, useContext, useLayoutEffect } from "react";
 import {
@@ -12,22 +12,24 @@ import {
   Easing,
   StyleSheet,
   Alert,
-  TextInput, // <-- IMPORTAR TextInput
+  TextInput, 
 } from "react-native";
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from "@react-navigation/native";
 import { AuthContext } from '../../context/AuthContext';
-import axios from 'axios'; // <-- IMPORTAR axios
+import axios from 'axios';
+import { Dimensions } from "react-native";
 
-// Seus dados e imagens locais
-const localImages = { remedio: require("../../assets/copo.png"), /* ... */ };
+
+
+const localImages = { remedio: require("../../assets/copoa.png"), /* ... */ };
 const data = [ { id: "1", title: "Hidrômetro", img: localImages.remedio, screen: "Aguinha" }, /* ... */ ];
+const { width, height } = Dimensions.get("window"); 
 
 export default function Home() {
   const navigation = useNavigation();
   const { user, logout } = useContext(AuthContext);
 
-  // --- ESTADOS ---
   const [profileModalVisible, setProfileModalVisible] = useState(false);
   const [confirmLogoutVisible, setConfirmLogoutVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
@@ -35,7 +37,7 @@ export default function Home() {
   const [darkMode, setDarkMode] = useState(false);
   const animationValues = useRef(data.map(() => new Animated.Value(0))).current;
 
-  // --- EFFECTS ---
+
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
@@ -48,7 +50,7 @@ export default function Home() {
       headerStyle: { backgroundColor: darkMode ? '#1E1E1E' : '#f0f8ff' }
     });
   }, [navigation, darkMode, user]);
-
+console.log(styles);
   useEffect(() => {
     const animations = data.map((_, index) =>
       Animated.timing(animationValues[index], {
@@ -62,7 +64,7 @@ export default function Home() {
     Animated.stagger(100, animations).start();
   }, []);
 
-  // --- FUNÇÕES HANDLER ---
+
 
   const handleEditProfile = () => {
     setProfileModalVisible(false);
@@ -98,7 +100,7 @@ export default function Home() {
     }
   };
 
-  // --- RENDERIZAÇÃO ---
+
 
   const renderItem = ({ item, index }) => {
     const translateY = animationValues[index].interpolate({ inputRange: [0, 1], outputRange: [30, 0] });
@@ -114,7 +116,7 @@ export default function Home() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: darkMode ? "#1E1E1E" : "#f0f8ff" }]}>
+    <View style={styles.container}>
       <FlatList
         data={data}
         keyExtractor={(item) => item.id}
@@ -123,7 +125,7 @@ export default function Home() {
         contentContainerStyle={styles.grid}
       />
 
-      {/* Modal de Perfil */}
+
       <Modal
         animationType="fade"
         transparent={true}
@@ -144,12 +146,18 @@ export default function Home() {
             <TouchableOpacity style={styles.modalButton} onPress={handleDeleteAccount}>
               <Ionicons name="trash-outline" size={22} color="#800000" />
               <Text style={[styles.modalButtonText, { color: '#800000' }]}>Deletar Conta</Text>
+
+              <Image 
+  source={localImages.remedio} 
+  style={{ width: 200, height: 200 }} 
+  resizeMode="contain" 
+/>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>
       </Modal>
 
-      {/* Modal de Confirmação de Logout */}
+   
       <Modal
         animationType="fade"
         transparent={true}
@@ -172,7 +180,7 @@ export default function Home() {
         </View>
       </Modal>
 
-      {/* Modal de Confirmação de Deleção */}
+
       <Modal
         animationType="slide"
         transparent={true}
@@ -210,156 +218,308 @@ export default function Home() {
   );
 }
 
-// Estilos (certifique-se de que todos os estilos que definimos antes estão aqui)
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f0f8ff',
+    backgroundColor: "#f1f3f8ff", 
+     justifyContent: 'center', 
+  alignItems: 'center',
+  backgroundColor: '#f1f3f8ff'
+  
+
   },
-  confirmModalOverlay: {
+ 
+  
+  voltarbtn: {
+    position: 'absolute',
+    top: 20,
+    left: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: "#120202ff",
+    borderRadius: 30,
+    paddingVertical: 8,
+    paddingHorizontal: 15,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    elevation: 5,
+    zIndex: 10,
+  },
+  voltarbtnTxt: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#0077B6',
+  },
+
+  waterFillContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: '#030c15ff',
+    overflow: 'hidden',
+  },
+  waterFillTop: {
+    position: 'absolute',
+    top: -50,
+    left: -width / 2,
+    right: -width / 2,
+    height: width * 2,
+    width: width * 2,
+    backgroundColor: "#020508ff",
+    borderRadius: width,
+  },
+
+  bubblesContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: height,
+    pointerEvents: 'none',
+  },
+  bubble: {
+    position: 'absolute',
+    width: 18,
+    height: 18,
+    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    borderRadius: 10,
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    elevation: 3,
+  },
+
+  mainContent: {
     flex: 1,
-    justifyContent: 'center', // Centraliza verticalmente
-    alignItems: 'center',     // Centraliza horizontalmente
-    backgroundColor: 'rgba(0,0,0,0.5)', // Fundo mais escuro
+    justifyContent: 'space-between',
   },
-  confirmModalView: {
-    width: '85%',
-    maxWidth: 320,
-    backgroundColor: "white",
+
+  header: {
+    marginTop: height * 0.08,
+    paddingHorizontal: 25,
+  },
+  headerTitle: {
+    fontSize: 34,
+    color: '#0077B6',
+    fontWeight: '400',
+  },
+  headerTitleBold: {
+    fontSize: 34,
+    color: '#023E8A',
+    fontWeight: '700',
+  },
+
+  goalMarkerContainer: {
+    position: 'absolute',
+    top: height * 0.22,
+    right: 25,
+    alignItems: 'flex-end',
+  },
+  goalLine: {
+    width: 50,
+    height: 2,
+    backgroundColor: '#90CAF9',
+    borderStyle: 'dashed',
+  },
+  goalFlag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E3F2FD',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+    marginTop: 5,
+    borderColor: '#BBDEFB',
+    borderWidth: 1,
+  },
+  goalText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#1565C0',
+  },
+
+  displayContainer: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'center',
+    marginTop: height * 0.05,
+  },
+  consumedAmount: {
+    fontSize: 80,
+    fontWeight: '700',
+    color: '#0077B6',
+  },
+  consumedAmountHighlight: {
+    color: '#023E8A',
+    textShadowColor: 'rgba(25, 118, 210, 0.3)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 6,
+  },
+  consumedUnit: {
+    fontSize: 28,
+    fontWeight: '500',
+    color: '#023E8A',
+    marginLeft: 6,
+  },
+  percentageText: {
+    textAlign: 'center',
+    fontSize: 16,
+    color: '#555',
+    marginTop: 15,
+    marginBottom: 20,
+  },
+
+  bottomControls: {
+    paddingHorizontal: 25,
+    paddingBottom: 35,
+  },
+  quickAddContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 20,
+  },
+  quickAddButton: {
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    paddingVertical: 12,
+    borderRadius: 15,
+    width: width * 0.25,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    elevation: 3,
+  },
+  quickAddButtonSelected: {
+    borderColor: '#0077B6',
+    borderWidth: 2,
+    backgroundColor: '#E0F7FA',
+    transform: [{ scale: 1.05 }],
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 6,
+  },
+  quickAddImage: {
+    width: 38,
+    height: 38,
+    marginBottom: 5,
+  },
+  quickAddText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#0077B6',
+  },
+  quickAddTextSelected: {
+    color: '#023E8A',
+    fontWeight: '700',
+  },
+
+  mainButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: "#0077B6",
+    borderRadius: 18,
+    paddingVertical: 12,
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    elevation: 6,
+  },
+  mainButtonHighlight: {
+    backgroundColor: '#023E8A',
+  },
+  mainButtonText: {
+    fontSize: 17,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+
+  navBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    borderTopWidth: 1,
+    borderTopColor: '#ddd',
+    paddingVertical: 12,
+  },
+  navButton: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  navText: {
+    fontSize: 12,
+    marginTop: 4,
+    color: '#555',
+  },
+  navIcon: {
+    width: 26,
+    height: 26,
+    marginBottom: 2,
+    resizeMode: 'contain',
+  },
+
+  modalContainer: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+  },
+  modalView: {
+    width: width * 0.9,
+    backgroundColor: 'white',
     borderRadius: 20,
     padding: 25,
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  confirmModalTitle: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    color: '#333',
-  },
-  confirmModalText: {
-    fontSize: 16,
-    color: '#666',
-    textAlign: 'center',
-    marginBottom: 25,
-  },
-  confirmModalButtonContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-  confirmModalButton: {
-    flex: 1, // Faz os botões dividirem o espaço
-    padding: 12,
-    borderRadius: 10,
     alignItems: 'center',
-    marginHorizontal: 5, // Espaçamento entre os botões
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    elevation: 8,
   },
-  confirmModalButtonText: {
-    fontSize: 16,
-    fontWeight: 'bold',
+  modalTitle: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#0077B6',
+    marginBottom: 12,
   },
-  cancelButton: {
-    backgroundColor: '#f0f0f0',
+  modalSubtitle: {
+    fontSize: 15,
+    color: '#555',
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F9F9F9',
+    borderRadius: 12,
+    width: '100%',
+    paddingHorizontal: 12,
+    marginBottom: 15,
     borderWidth: 1,
     borderColor: '#ddd',
   },
-  cancelButtonText: {
-    color: '#333',
-  },
-  logoutButton: {
-    backgroundColor: '#e74c3c',
-  },
-  logoutButtonText: {
-    color: 'white',
-  },
-  grid: {
-    padding: 10,
-  },
-  card: {
+  input: {
     flex: 1,
-    margin: 10,
-    backgroundColor: '#fff',
-    borderRadius: 15,
-    padding: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 5,
-  },
-  cardImg: {
-    width: 80,
-    height: 80,
-    marginBottom: 10,
-  },
-  cardText: {
+    height: 45,
     fontSize: 16,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  modalOverlay: {
-    flex: 1,
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.2)',
-  },
-  modalView: {
-    marginRight: 10,
-    marginTop: 60,
-    backgroundColor: "white",
-    borderRadius: 10,
-    padding: 15,
-    alignItems: "flex-start",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-    width: 200,
+    color: '#333',
   },
   modalButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 10,
+    backgroundColor: '#0077B6',
+    borderRadius: 10,
+    padding: 12,
     width: '100%',
+    alignItems: 'center',
+    marginTop: 10,
   },
   modalButtonText: {
-    marginLeft: 15,
-    fontSize: 18,
-    color: '#333',
-  },
-divider: {
-    height: 1,
-    backgroundColor: '#eee',
-    marginVertical: 5,
-  },
-  deleteInput: {
-    width: '100%',
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 10,
-    padding: 10,
-    textAlign: 'center',
+    color: 'white',
+    fontWeight: '600',
     fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    marginTop: 10,
-    color: '#333',
-  },
-  deleteConfirmButton: {
-    backgroundColor: '#d9534f',
-  },
-  buttonDisabled: {
-    backgroundColor: '#aaa',
   },
 });
+
+
+
+

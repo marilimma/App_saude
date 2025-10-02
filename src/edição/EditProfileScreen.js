@@ -1,5 +1,3 @@
-// src/screens/EditProfileScreen.js
-
 import React, { useState, useContext } from 'react';
 import {
   View,
@@ -16,7 +14,6 @@ import { AuthContext } from '../../context/AuthContext';
 import * as ImagePicker from 'expo-image-picker';
 import axios from 'axios';
 import { Ionicons } from '@expo/vector-icons';
-
 
 const EditProfileScreen = ({ navigation }) => {
   const { user, updateUser } = useContext(AuthContext);
@@ -35,7 +32,7 @@ const EditProfileScreen = ({ navigation }) => {
     }
 
     let result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Image,
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.7,
@@ -53,17 +50,13 @@ const EditProfileScreen = ({ navigation }) => {
     }
     setIsSubmitting(true);
 
-    // Lembre-se de usar o IP da sua máquina!
     const apiUrl = `http://127.0.0.1:8000/api/usuarios/${user.id}`;
-    const formData = new FormData( );
+    const formData = new FormData();
 
     formData.append('nome', nome);
     formData.append('email', email);
 
-    if (novaSenha) {
-      formData.append('senha', novaSenha);
-    }
-
+    if (novaSenha) formData.append('senha', novaSenha);
     if (novaFoto) {
       try {
         const response = await fetch(novaFoto.uri);
@@ -85,7 +78,6 @@ const EditProfileScreen = ({ navigation }) => {
       updateUser(response.data.usuario);
       Alert.alert('Sucesso!', 'Seu perfil foi atualizado.');
       navigation.goBack();
-
     } catch (error) {
       console.error('Erro ao atualizar perfil:', error.response ? error.response.data : error.message);
       Alert.alert('Erro', 'Não foi possível salvar as alterações.');
@@ -102,16 +94,13 @@ const EditProfileScreen = ({ navigation }) => {
         <TouchableOpacity onPress={escolherNovaFoto} style={styles.imageContainer}>
           {novaFoto ? (
             <Image source={{ uri: novaFoto.uri }} style={styles.profileImage} />
-           ) : fotoUrl ? (
+          ) : fotoUrl ? (
             <Image source={{ uri: fotoUrl }} style={styles.profileImage} />
           ) : (
             <View style={styles.imagePlaceholder}>
-              <Ionicons name="camera" size={40} color="#ccc" />
+              <Ionicons name="camera" size={40} color="#999" />
             </View>
           )}
-          <View style={styles.cameraIcon}>
-            <Ionicons name="camera-reverse" size={20} color="#fff" />
-          </View>
         </TouchableOpacity>
 
         <Text style={styles.label}>Nome Completo</Text>
@@ -127,6 +116,7 @@ const EditProfileScreen = ({ navigation }) => {
           value={novaSenha}
           onChangeText={setNovaSenha}
           secureTextEntry
+          placeholderTextColor="#999"
         />
 
         <TouchableOpacity
@@ -145,72 +135,80 @@ const EditProfileScreen = ({ navigation }) => {
   );
 };
 
-// Seus estilos (sem alterações)
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
     padding: 20,
-    backgroundColor: '#f0f4f8',
+    backgroundColor: "#f6f8fa", // fundo claro, clean
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: "#ffffff",
     borderRadius: 20,
     padding: 25,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 5,
   },
   imageContainer: {
-    alignSelf: 'center',
-    marginBottom: 30,
+    alignSelf: "center",
+    marginBottom: 25,
+    position: "relative",
   },
   profileImage: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+    width: 130,
+    height: 130,
+    borderRadius: 65,
+    borderWidth: 2,
+    borderColor: "#4bb17b", // detalhe verde
   },
   imagePlaceholder: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: '#e9ecef',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  cameraIcon: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    backgroundColor: '#007bff',
-    padding: 8,
-    borderRadius: 15,
+    width: 130,
+    height: 130,
+    borderRadius: 65,
+    backgroundColor: "#e0e0e0",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 2,
+    borderColor: "#c0c0c0",
   },
   label: {
-    fontSize: 16,
-    color: '#495057',
+    fontSize: 15,
+    color: "#2a7a53",
     marginBottom: 8,
     marginTop: 15,
+    fontWeight: "600",
   },
   input: {
-    backgroundColor: '#f8f9fa',
-    borderRadius: 10,
+    backgroundColor: "#f0f3f5",
+    borderRadius: 12,
     padding: 15,
     fontSize: 16,
     borderWidth: 1,
-    borderColor: '#dee2e6',
+    borderColor: "#d1d5db",
+    color: "#333",
   },
   button: {
-    backgroundColor: '#007bff',
+    backgroundColor: "#4bb17b",
     padding: 15,
-    borderRadius: 10,
-    alignItems: 'center',
+    borderRadius: 12,
+    alignItems: "center",
     marginTop: 30,
+    shadowColor: "#4bb17b",
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+    elevation: 5,
   },
   buttonDisabled: {
-    backgroundColor: '#6c757d',
+    backgroundColor: "#9acbb8",
   },
   buttonText: {
-    color: '#fff',
+    color: "#fff",
     fontSize: 18,
-    fontWeight: 'bold',
+    fontWeight: "700",
+    textTransform: "uppercase",
   },
 });
 
